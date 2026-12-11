@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 // Builds the two OpenCart packages from this folder:
 //   dist/vexpay.ocmod.zip      OpenCart 4.0.2+ (the name is the extension code OpenCart 4 installs it under)
-//   dist/vexpay-oc3.ocmod.zip  OpenCart 3.0.4+ (files under upload/)
+//   dist/vexpay-oc3.ocmod.zip  OpenCart 3.0.4+ (files under upload/, install.xml at the root: OpenCart 3's
+//                              installer manifest; OpenCart 4 reads install.json instead)
 // Each zip holds its build's shell, its own copy of the shared PHP core and the shared shell logic (src/).
 //
 //   php bin/build.php [out dir]        build both
@@ -38,8 +39,8 @@ const LAYOUT = [
         'required' => ['install.json', WRONG_BUILD_MARKER, 'admin/controller/payment/vexpay.php', 'catalog/controller/payment/vexpay.php', 'catalog/model/payment/vexpay.php', 'system/library/vexpay/src/autoload.php', 'system/library/vexpay/src/Gateway.php', 'system/library/vexpay/Core/Contract.php', 'system/library/vexpay/Shell/OpenCartStore.php'],
     ],
     'oc3' => [
-        'allowed' => ['upload/admin/controller/extension/payment/', 'upload/admin/language/', 'upload/admin/view/template/extension/payment/', 'upload/catalog/controller/extension/payment/', 'upload/catalog/model/extension/payment/', 'upload/catalog/language/', 'upload/catalog/view/theme/default/template/extension/payment/', 'upload/system/library/vexpay/'],
-        'required' => ['upload/admin/controller/extension/payment/vexpay.php', 'upload/catalog/controller/extension/payment/vexpay.php', 'upload/catalog/model/extension/payment/vexpay.php', 'upload/system/library/vexpay/src/autoload.php', 'upload/system/library/vexpay/src/Gateway.php', 'upload/system/library/vexpay/Core/Contract.php', 'upload/system/library/vexpay/Shell/OpenCartStore.php'],
+        'allowed' => ['install.xml', 'upload/admin/controller/extension/payment/', 'upload/admin/language/', 'upload/admin/view/template/extension/payment/', 'upload/catalog/controller/extension/payment/', 'upload/catalog/model/extension/payment/', 'upload/catalog/language/', 'upload/catalog/view/theme/default/template/extension/payment/', 'upload/system/library/vexpay/'],
+        'required' => ['install.xml', 'upload/admin/controller/extension/payment/vexpay.php', 'upload/catalog/controller/extension/payment/vexpay.php', 'upload/catalog/model/extension/payment/vexpay.php', 'upload/system/library/vexpay/src/autoload.php', 'upload/system/library/vexpay/src/Gateway.php', 'upload/system/library/vexpay/Core/Contract.php', 'upload/system/library/vexpay/Shell/OpenCartStore.php'],
     ],
 ];
 
@@ -117,6 +118,30 @@ function check_zip(string $build, string $path): array
     foreach (LAYOUT[$build]['required'] as $required) {
         if (!in_array($required, $names, true)) {
             $problems[] = "{$build}: {$required} missing";
+        }
+    }
+    // The installer manifest names the same version as the VERSION file.
+    $version = trim((string) file_get_contents(ROOT . '/VERSION'));
+    $zip->open($path);
+    if ($build === 'oc4' && in_array('install.json', $names, true)) {
+        $found = json_decode((string) $zip->getFromName('install.json'), true)['version'] ?? null;
+    } elseif ($build === 'oc3' && in_array('install.xml', $names, true)) {
+        $xml = simplexml_load_string((string) $zip->getFromName('install.xml'));
+        $found = $xml === false ? null : (string) $xml->version;
+        if ($xml === false || (string) $xml->code !== 'vexpay') {
+            $problems[] = 'oc3: install.xml must be an OCMOD manifest with code vexpay';
+        }
+    } else {
+        $found = $version;
+    }
+    $zip->close();
+    if ($found !== $version) {
+        $problems[] = "{$build}: manifest version " . var_export($found, true) . " is not VERSION {$version}";
+    }
+    // No VCS folders or macOS/Python junk.
+    foreach ($names as $name) {
+        if (preg_match('#(^|/)(\.git|\.svn|\.hg|__pycache__|\.DS_Store|\._[^/]*)(/|$)#', $name) === 1) {
+            $problems[] = "{$build}: {$name} is junk (VCS, .DS_Store, ._*, __pycache__)";
         }
     }
 

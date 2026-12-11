@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OpenCart 3 installer manifest (Extensions > Installer reads it from the zip root). VEX Pay changes no core files, so it has no <file> operations. -->
+<modification>
+    <name>VEX Pay</name>
+    <code>vexpay</code>
+    <version>1.0.3</version>
+    <author>Chu Capital, C.A.</author>
+    <link>https://vexpay.app</link>
+</modification>

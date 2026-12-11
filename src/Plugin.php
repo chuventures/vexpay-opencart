@@ -11,7 +11,7 @@ final class Plugin
     public const NAME = 'vexpay-opencart';
 
     /** Keep in step with packages/vexpay/plugin-opencart/VERSION (a test checks). */
-    public const VERSION = '1.0.2';
+    public const VERSION = '1.0.3';
 
     /** Checkout references are `oc_<store id>_<order id>` (plus `-<n>` for a later attempt on the same order). */
     public const PREFIX = 'oc_';
