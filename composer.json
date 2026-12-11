@@ -1,0 +1,17 @@
+{
+    "name": "vexpay/opencart",
+    "description": "VEX Pay payment extension for OpenCart 3 and 4: two thin shells over the shared PHP core (packages/vexpay/plugin-php-core), copied into each build by packages/vexpay/commerce-core/scripts/copy-core.mjs. Not published to Packagist.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,162 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if version_problem %}
+      <div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ version_problem }}</div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        {% if stores|length > 1 %}
+          <div class="mb-3">
+            <label class="form-label">{{ text_store }}</label>
+            <div class="btn-group flex-wrap">
+              {% for store in stores %}
+                <a href="{{ store.href }}" class="btn {% if store.store_id == store_id %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ store.name }}</a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+        <form id="form-payment" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="store_id" value="{{ store_id }}"/>
+          <fieldset>
+            <legend>{{ text_keys }}</legend>
+            <div class="row mb-3">
+              <label for="input-payment-vexpay-api-key" class="col-sm-2 col-form-label">{{ entry_api_key }}</label>
+              <div class="col-sm-10">
+                <input type="password" name="payment_vexpay_api_key" value="" placeholder="{{ settings.api_key_masked }}" id="input-payment-vexpay-api-key" class="form-control" autocomplete="off"/>
+                <div class="form-text">{{ help_api_key }}
+                  {% if settings.api_key_mode == 'test' %}<strong>{{ text_mode_test }}</strong>{% elseif settings.api_key_mode == 'live' %}<strong>{{ text_mode_live }}</strong>{% endif %}</div>
+                <div id="error-payment-vexpay-api-key" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_webhook }}</label>
+              <div class="col-sm-10">
+                <p class="form-control-plaintext">
+                  {% if not webhook_public %}{{ text_webhook_local }}{% elseif settings.webhook_registered %}{{ text_webhook_ok }}{% else %}{{ text_webhook_missing }}{% endif %}
+                </p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-payment-vexpay-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+              <div class="col-sm-10">
+                <div class="form-check form-switch form-switch-lg">
+                  <input type="hidden" name="payment_vexpay_status" value="0"/>
+                  <input type="checkbox" name="payment_vexpay_status" value="1" id="input-payment-vexpay-status" class="form-check-input"{% if settings.status %} checked{% endif %}/>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_checkout }}</legend>
+            <div class="row mb-3">
+              <label for="input-payment-vexpay-title" class="col-sm-2 col-form-label">{{ entry_title }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_vexpay_title" value="{{ settings.title }}" id="input-payment-vexpay-title" class="form-control"/>
+                <div id="error-payment-vexpay-title" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_currencies }}</label>
+              <div class="col-sm-10" id="input-payment-vexpay-currencies">
+                {% for currency in currencies %}
+                  <div class="form-check form-check-inline">
+                    <input type="checkbox" name="payment_vexpay_currencies[]" value="{{ currency }}" id="input-currency-{{ currency }}" class="form-check-input"{% if currency in settings.currencies %} checked{% endif %}/>
+                    <label for="input-currency-{{ currency }}" class="form-check-label">{{ currency }}</label>
+                  </div>
+                {% endfor %}
+                <div class="form-text">{{ help_currencies }}</div>
+                <div id="error-payment-vexpay-currencies" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-payment-vexpay-min-total" class="col-sm-2 col-form-label">{{ entry_min_total }}</label>
+              <div class="col-sm-4">
+                <input type="text" name="payment_vexpay_min_total" value="{{ settings.min_total }}" id="input-payment-vexpay-min-total" class="form-control"/>
+                <div id="error-payment-vexpay-min-total" class="invalid-feedback"></div>
+              </div>
+              <label for="input-payment-vexpay-max-total" class="col-sm-2 col-form-label">{{ entry_max_total }}</label>
+              <div class="col-sm-4">
+                <input type="text" name="payment_vexpay_max_total" value="{{ settings.max_total }}" id="input-payment-vexpay-max-total" class="form-control"/>
+                <div id="error-payment-vexpay-max-total" class="invalid-feedback"></div>
+              </div>
+              <div class="offset-sm-2 col-sm-10 form-text">{{ help_limits }}</div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-payment-vexpay-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_vexpay_sort_order" value="{{ settings.sort_order }}" id="input-payment-vexpay-sort-order" class="form-control"/>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_statuses }}</legend>
+            {% for field in status_fields %}
+              <div class="row mb-3">
+                <label for="input-payment-vexpay-{{ field|replace({'_': '-'}) }}" class="col-sm-2 col-form-label">{{ attribute(_context, 'entry_' ~ field) }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_vexpay_{{ field }}" id="input-payment-vexpay-{{ field|replace({'_': '-'}) }}" class="form-select">
+                    {% for order_status in order_statuses %}
+                      <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == attribute(settings, field) %} selected{% endif %}>{{ order_status.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            {% endfor %}
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_refund_note_statuses }}</label>
+              <div class="col-sm-10">
+                <input type="hidden" name="payment_vexpay_refund_note_statuses[]" value="0"/>
+                <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                  <table class="table table-sm m-0">
+                    <tbody>
+                      {% for order_status in order_statuses %}
+                        <tr><td>
+                          <div class="form-check">
+                            <input type="checkbox" name="payment_vexpay_refund_note_statuses[]" value="{{ order_status.order_status_id }}" id="input-refund-note-{{ order_status.order_status_id }}" class="form-check-input"{% if order_status.order_status_id in settings.refund_note_statuses %} checked{% endif %}/>
+                            <label for="input-refund-note-{{ order_status.order_status_id }}" class="form-check-label">{{ order_status.name }}</label>
+                          </div>
+                        </td></tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                <div class="form-text">{{ text_refunds }}</div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_followup }}</legend>
+            <div class="row mb-3">
+              <label for="input-cron-url" class="col-sm-2 col-form-label">{{ entry_cron_url }}</label>
+              <div class="col-sm-10">
+                {% if cron_url %}
+                  <input type="text" value="{{ cron_url }}" id="input-cron-url" class="form-control" readonly onclick="this.select();"/>
+                  <div class="form-text">{{ help_cron_url }}</div>
+                {% else %}
+                  <p class="form-control-plaintext">{{ text_cron_missing }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

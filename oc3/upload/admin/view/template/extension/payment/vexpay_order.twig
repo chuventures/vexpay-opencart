@@ -1,0 +1,9 @@
+<p class="text-muted">{% if rechecked %}{{ text_order_rechecked }}{% else %}{{ text_order_not_rechecked }}{% endif %}</p>
+{% if payment.follow_up == 'underpaid' %}<div class="alert alert-warning">{{ text_followup_underpaid }}</div>{% endif %}
+{% if payment.follow_up == 'paid_after_cancel' %}<div class="alert alert-warning">{{ text_followup_paid_after_cancel }}</div>{% endif %}
+<table class="table table-bordered">
+  <tr><td>{{ entry_reference }}</td><td>{{ payment.reference }}</td></tr>
+  <tr><td>{{ entry_payment_id }}</td><td>{{ payment.payment_id }}</td></tr>
+  <tr><td>{{ entry_vexpay_status }}</td><td>{{ payment.status }}</td></tr>
+  <tr><td>{{ entry_last_checked }}</td><td>{{ payment.last_checked_at }}</td></tr>
+</table>
